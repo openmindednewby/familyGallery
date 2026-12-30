@@ -1,17 +1,16 @@
-import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, signal } from '@angular/core';
 import { BehaviorSubject, Subject, Subscription, filter, interval, map, skip, switchMap, tap } from 'rxjs';
 
 @Component({
     selector: 'app-folder',
     templateUrl: './folder.page.html',
     styleUrls: ['./folder.page.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class FolderPage implements OnInit, OnDestroy {
   public isLoopEnabled = true;
-  public isFullScreen = false;
-  public currentImageUrl = '';
+  public isFullScreen = signal(false);
+  public currentImageUrl = signal('');
   public switchImageDelayMs = 5000;
 
   private startPreviewSubject = new BehaviorSubject<boolean>(false);
@@ -65,7 +64,7 @@ export class FolderPage implements OnInit, OnDestroy {
   public switchFullScreen(): void {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen();
-      this.isFullScreen = true;
+      this.isFullScreen.set(true);
     } else {
       this.exitFullScreen();
     }
@@ -73,12 +72,12 @@ export class FolderPage implements OnInit, OnDestroy {
 
   private exitFullScreen(): void {
     document.exitFullscreen();
-    this.isFullScreen = false;
+    this.isFullScreen.set(false);
   }
 
   @HostListener('document:keydown.escape', ['$event'])
   public onKeydownHandler(_: Event) {
-    if(this.isFullScreen) {
+    if(this.isFullScreen()) {
       this.exitFullScreen();
     }
   }
@@ -115,7 +114,7 @@ export class FolderPage implements OnInit, OnDestroy {
     const reader = new FileReader();
     reader.onload = async (ev) => {
       if ((typeof reader.result) === 'string') {
-        this.currentImageUrl = ev.target?.result as string;
+        this.currentImageUrl.set(ev.target?.result as string);
       }
     };
     reader.readAsDataURL(image);
