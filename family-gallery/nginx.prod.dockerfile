@@ -1,15 +1,12 @@
 # Stage 1 BUILD
-#FROM node:latest as node
-FROM node:22 as node
+FROM node:24 AS node
 LABEL author="Jimmy Walker"
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm config set legacy-peer-deps true
-RUN npm install -g ionic
 # Use npm ci to install from lock file (deterministic, respects overrides)
 RUN npm ci
 COPY . .
-RUN ionic build --prod
+RUN npm run build
 
 # Stage 2 copy build into nginx
 FROM nginx:alpine
