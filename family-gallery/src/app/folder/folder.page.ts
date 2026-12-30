@@ -1,10 +1,11 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { BehaviorSubject, Subject, Subscription, filter, interval, map, skip, switchMap, tap } from 'rxjs';
 
 @Component({
     selector: 'app-folder',
     templateUrl: './folder.page.html',
     styleUrls: ['./folder.page.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class FolderPage implements OnInit, OnDestroy {
